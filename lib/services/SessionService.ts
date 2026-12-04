@@ -328,6 +328,7 @@ export class SessionService {
 
     try {
       await this.sessionRepo.updateEndsAt(active.id, newEndsAt.toISOString());
+      await this.sessionRepo.updateMinutes(active.id, (active.minutes ?? 0) + minutes);
       if (payment === "credit") {
         await this.userRepo.clearTimeCredit(userId);
       } else {
@@ -506,6 +507,7 @@ export class SessionService {
         const baseMs = Math.max(new Date(targetSession.ends_at).getTime(), Date.now());
         const newEndsAt = new Date(baseMs + mins * 60 * 1000);
         await this.sessionRepo.updateEndsAt(targetSession.id, newEndsAt.toISOString());
+        await this.sessionRepo.updateMinutes(targetSession.id, (targetSession.minutes ?? 0) + mins);
         return {
           success: true,
           player_name: target.name,
